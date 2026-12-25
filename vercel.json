@@ -1,0 +1,14 @@
+{
+  "regions": ["bom1"],
+  "functions": {
+    "src/app/api/voice-letters/route.ts": { "maxDuration": 60 },
+    "src/app/api/interactions/[id]/summarize/route.ts": { "maxDuration": 60 },
+    "src/app/api/captions/route.ts": { "maxDuration": 60 },
+    "src/app/api/calls/agent-checkin/route.ts": { "maxDuration": 60 },
+    "src/app/api/calls/agent-checkin/turn/route.ts": { "maxDuration": 60 },
+    "src/app/api/calls/agent-checkin/finish/route.ts": { "maxDuration": 60 },
+    "src/app/api/webhooks/sarvam/route.ts": { "maxDuration": 60 },
+    "src/app/api/cron/nudges/route.ts": { "maxDuration": 60 },
+    "src/app/api/account/purge/route.ts": { "maxDuration": 60 }
+  }
+}

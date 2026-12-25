@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fdf9f3;
+  --foreground: #221a2e;
+  --card: #ffffff;
+  --card-foreground: #221a2e;
+  --primary: #5b2a86;
+  --primary-foreground: #ffffff;
+  --secondary: #f3e9fb;
+  --secondary-foreground: #3d1b5c;
+  --muted: #f4efe8;
+  --muted-foreground: #645a70;
+  --accent: #e8890c;
+  --accent-foreground: #221a2e;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --success: #1d7a46;
+  --border: #e6ddd1;
+  --input: #cfc4b6;
+  --ring: #8b4fc1;
+  --radius: 0.875rem;
+  --tap: 2.75rem;
+}
+
+/* Elder Mode: larger text, >= 48px touch targets and high contrast. */
+html[data-elder="true"] {
+  font-size: 20px;
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --primary: #2e0a4f;
+  --secondary: #ffffff;
+  --secondary-foreground: #000000;
+  --muted: #f2f2f2;
+  --muted-foreground: #1a1a1a;
+  --accent: #ffb000;
+  --destructive: #8c0000;
+  --success: #005c2b;
+  --border: #000000;
+  --input: #000000;
+  --ring: #0047ff;
+  --tap: 3.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Telugu",
+    "Nirmala UI", sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+html[data-elder="true"] a:not([class]) {
+  text-decoration: underline;
+}
