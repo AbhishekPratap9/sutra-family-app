@@ -1,3 +1,6 @@
 {
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "functions": {
+    "src/app/api/voice-letters/route.ts": { "maxDuration": 60 }
+  }
 }
