@@ -57,6 +57,8 @@ after changing one.
       tables, row level security and the private audio bucket
    2. [`supabase/migrations/0002_hardening.sql`](supabase/migrations/0002_hardening.sql):
       extra constraints that stop cross-family references and forged consent
+   3. [`supabase/migrations/0003_grants.sql`](supabase/migrations/0003_grants.sql):
+      lets signed-in users and the server reach the tables
 2. Under **Authentication → URL Configuration**, set the Site URL and add
    `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback` to the
    redirect URLs.
