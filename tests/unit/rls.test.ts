@@ -36,6 +36,7 @@ beforeAll(async () => {
   await db.exec(`
     create role authenticated;
     create role anon;
+    create role service_role bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
@@ -49,9 +50,11 @@ beforeAll(async () => {
   `);
   await db.exec(migration("0001_initial_schema.sql"));
   await db.exec(migration("0002_hardening.sql"));
+  // Table privileges must come from the migrations, not from this harness.
+  await db.exec(migration("0003_grants.sql"));
   await db.exec(`
-    grant usage on schema public, auth, storage to authenticated;
-    grant all on all tables in schema public, storage to authenticated;
+    grant usage on schema auth, storage to authenticated;
+    grant all on all tables in schema storage to authenticated;
     grant usage on all sequences in schema storage to authenticated;
     insert into auth.users (id) values ('${USER_A}'), ('${USER_B}'), ('${RELATIVE_USER}');
   `);
@@ -123,7 +126,21 @@ describe("row level security", () => {
     await as(USER_A);
     await expect(
       db.query("insert into webhook_events (event_id, provider) values ('e1', 'sarvam')"),
-    ).rejects.toThrow(/row-level security/);
+    ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("0003 grants", () => {
+  it("lets the server role reach every table and leaves anonymous users out", async () => {
+    await db.exec("reset role");
+    await db.exec("set role service_role");
+    for (const table of ["families", "scheduled_nudges", "webhook_events"]) {
+      await expect(db.query(`select * from ${table}`), table).resolves.toBeDefined();
+    }
+    await db.exec("reset role");
+    await db.exec("set role anon");
+    await expect(db.query("select * from families")).rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
   });
 });
 
