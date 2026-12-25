@@ -1,0 +1,16 @@
+{
+  "id": "/dashboard",
+  "name": "Sutra: stay close to family",
+  "short_name": "Sutra",
+  "description": "Voice letters in your family's own languages and gentle call reminders.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#5b2a86",
+  "background_color": "#fdf9f3",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

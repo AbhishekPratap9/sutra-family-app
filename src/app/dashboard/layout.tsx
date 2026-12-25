@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/dashboard/actions";
 import { ElderModeToggle } from "@/components/elder-mode-toggle";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -17,6 +17,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           Sutra
         </Link>
         <nav className="flex flex-wrap items-center gap-2">
+          <Link href="/dashboard/checkin" className={buttonVariants({ variant: "ghost" })}>
+            Check-in
+          </Link>
+          <Link href="/dashboard/settings" className={buttonVariants({ variant: "ghost" })}>
+            Settings
+          </Link>
           <ElderModeToggle initial={cookieStore.get("sutra_elder")?.value === "1"} />
           <form action={signOut}>
             <Button type="submit" variant="ghost">

@@ -11,6 +11,7 @@ export const LIMITS = {
   caption: { requests: 60, windowSeconds: 3600 },
   checkinTurn: { requests: 40, windowSeconds: 3600 },
   agentCall: { requests: 2, windowSeconds: 86_400 },
+  agentSession: { requests: 10, windowSeconds: 86_400 },
   livekitToken: { requests: 60, windowSeconds: 3600 },
 } as const;
 

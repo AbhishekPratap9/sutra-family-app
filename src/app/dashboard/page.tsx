@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DemoSeedButton } from "@/components/demo-seed-button";
 import { MemberCard } from "@/components/member-card";
 import { MemberForm } from "@/components/member-form";
+import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { cadenceStatus } from "@/lib/cadence";
@@ -77,6 +78,8 @@ export default async function DashboardPage({
           </section>
         );
       })}
+
+      <PwaInstallPrompt />
 
       {relatives.length === 0 ? (
         <Card>

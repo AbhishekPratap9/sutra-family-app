@@ -1,0 +1,6 @@
+{
+  "name": "node",
+  "version": "22.0.0",
+  "private": true,
+  "description": "Empty stand-in. sarvam-conv-ai-sdk lists `node` as a peer dependency, which would otherwise install a Node.js binary that shadows the system one in npm scripts."
+}

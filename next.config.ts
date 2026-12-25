@@ -32,15 +32,20 @@ const captionSources = captionWorkerHost
   ? [`https://${captionWorkerHost}`, `wss://${captionWorkerHost}`]
   : [];
 
+// The Voice Agent SDK loads its audio worklet from a blob and streams to Sarvam.
+const voiceAgent = Boolean(process.env.SARVAM_AGENT_APP_ID);
+const agentSources = voiceAgent ? ["https://apps.sarvam.ai", "wss://apps.sarvam.ai"] : [];
+const agentScripts = voiceAgent ? " blob: data:" : "";
+
 const csp = [
   "default-src 'self'",
   // Next.js App Router emits inline bootstrap scripts; dev mode also needs eval.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${agentScripts}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseSources.join(" ")}`,
   `media-src 'self' blob: mediastream: ${supabaseSources.join(" ")}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${[...supabaseSources, ...livekitSources, ...captionSources].join(" ")}${
+  `connect-src 'self' ${[...supabaseSources, ...livekitSources, ...captionSources, ...agentSources].join(" ")}${
     isDev ? " ws:" : ""
   }`,
   "worker-src 'self' blob:",

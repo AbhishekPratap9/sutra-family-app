@@ -32,6 +32,7 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sarvam-conv-ai-sdk": "^0.0.42",
     "sarvamai": "^1.1.25",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
@@ -52,5 +53,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "node": "file:./vendor/node-peer-stub"
   }
 }

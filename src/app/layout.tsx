@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: { default: "Sutra: stay close to family", template: "%s · Sutra" },
   description:
     "Voice letters in your family's own languages, gentle call reminders and shared memories.",
+  manifest: "/manifest.json",
+  appleWebApp: { capable: true, title: "Sutra", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
