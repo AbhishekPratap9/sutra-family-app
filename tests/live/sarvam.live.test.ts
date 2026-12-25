@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { extractMemory } from "@/lib/sarvam/llm";
+import { triage } from "@/lib/sarvam/prism";
 import { transcribe } from "@/lib/sarvam/stt";
 import { translate } from "@/lib/sarvam/translate";
 import { synthesize } from "@/lib/sarvam/tts";
@@ -83,5 +85,23 @@ describe.skipIf(!process.env.SARVAM_API_KEY)("live Sarvam contracts", () => {
     console.log(`${result.model}:`, result.text);
     expect(result.model).toBe("sarvam-translate:v1");
     expect(result.text).toMatch(/[\u0600-\u06FF]/);
+  });
+});
+
+describe.skipIf(!process.env.SARVAM_API_KEY)("live intelligence contracts", () => {
+  const message =
+    "Beta, doctor ne kaha hai agle hafte knee ka operation karna padega. Thoda darr lag raha hai.";
+
+  it("gets schema-valid memory from sarvam-105b", async () => {
+    const result = await extractMemory(message);
+    console.log("sarvam-105b:", JSON.stringify(result.summary));
+    expect(result.fallback).toBe(false);
+  });
+
+  it("gets triage probabilities from sarvam-prism", async () => {
+    const flags = await triage(message);
+    console.log("sarvam-prism:", JSON.stringify(flags));
+    expect(flags.needs_followup).toBeGreaterThan(0.5);
+    expect(flags.urgency.label).not.toBe("routine");
   });
 });

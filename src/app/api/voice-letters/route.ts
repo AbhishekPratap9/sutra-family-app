@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { analyseTranscript, saveMemoryFacts } from "@/lib/analysis";
 import { getMemberOr404 } from "@/lib/family";
 import {
   assertSameOrigin,
@@ -16,8 +17,11 @@ import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { removeAudio, signAudioUrls, uploadAudio } from "@/lib/storage";
 
 export const maxDuration = 60;
+/** Leaves headroom inside maxDuration to save and respond. */
+const ANALYSIS_DEADLINE_MS = 50_000;
 
 export const POST = route(async (request: Request) => {
+  const startedAt = Date.now();
   assertSameOrigin(request);
   const { supabase, user } = await requireApiUser();
   await enforceRateLimit("voiceLetter", user.id);
@@ -86,6 +90,17 @@ export const POST = route(async (request: Request) => {
       }
     }
 
+    // Summary and triage never block delivery: they get only the time left over.
+    const budget = Math.min(
+      25_000,
+      Math.max(3_000, ANALYSIS_DEADLINE_MS - (Date.now() - startedAt)),
+    );
+    const analysis = await analyseTranscript(transcription.transcript, {
+      llmMs: budget,
+      prismMs: budget,
+    });
+    const summary = analysis.summaryFallback ? null : analysis.summary;
+
     const { data: interaction, error } = await supabase
       .from("interactions")
       .insert({
@@ -102,10 +117,20 @@ export const POST = route(async (request: Request) => {
         target_lang: targetLang,
         transcript_raw: transcription.transcript,
         transcript_translated: translated,
+        summary_json: summary,
+        prism_flags: analysis.prism,
       })
       .select("*")
       .single();
     if (error) throw new Error(`Could not save the voice letter: ${error.message}`);
+
+    if (summary) {
+      // The letter is already saved, so a memory failure is only a warning.
+      await saveMemoryFacts(supabase, interaction, summary).catch((factError: Error) => {
+        console.error(factError.message);
+        warnings.push("The memories from this letter could not be saved.");
+      });
+    }
 
     const { error: contactError } = await supabase
       .from("family_members")

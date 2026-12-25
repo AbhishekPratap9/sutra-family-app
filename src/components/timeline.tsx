@@ -1,3 +1,4 @@
+import { SummarizeButton } from "@/components/summarize-button";
 import { TimelineAudio } from "@/components/timeline-audio";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,6 +67,9 @@ export function Timeline({
                   ) : null}
                   {item.source_audio_path ? (
                     <TimelineAudio interactionId={item.id} kind="original" label="Play original" />
+                  ) : null}
+                  {!summary && item.transcript_raw ? (
+                    <SummarizeButton interactionId={item.id} />
                   ) : null}
                 </div>
               </CardContent>

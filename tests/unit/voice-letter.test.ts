@@ -56,6 +56,24 @@ function mockSarvam(overrides: Partial<Record<string, () => Response>> = {}) {
     if (path === "/text-to-speech") {
       return Response.json({ audios: [Buffer.from("mp3-bytes").toString("base64")] });
     }
+    if (path === "/v1/chat/completions") {
+      const content = JSON.stringify({
+        summary: "A visit is planned for next week.",
+        topics: ["Visit"],
+        memory_facts: [{ fact_text: "Visiting next week", due_date: null }],
+        next_call_starters: ["Which day are you arriving?"],
+      });
+      return Response.json({ choices: [{ message: { content } }] });
+    }
+    if (path === "/v2/systemone") {
+      return Response.json({
+        answers: {
+          needs_followup: { type: "noul", noul: 0.9 },
+          urgency: { type: "choice", choice: "routine", probabilities: { routine: 0.95, soon: 0.04, urgent_care: 0.01 } },
+          mood: { type: "score", probabilities: { "0": 0, "1": 0, "2": 0.1, "3": 0.9, "4": 0 } },
+        },
+      });
+    }
     return Response.json({ error: { code: "not_mocked" } }, { status: 500 });
   });
 }
@@ -140,6 +158,8 @@ describe("POST /api/voice-letters", () => {
     expect(Buffer.from(fake.files.get(`${FAMILY}/${id}-tts.mp3`)!).toString()).toBe("mp3-bytes");
     expect(body.audio.translated).toContain("-tts.mp3");
     expect(fake.tables.family_members![0]!.last_contact_at).toBeTruthy();
+    expect(fake.tables.memory_facts).toMatchObject([{ fact_text: "Visiting next week", member_id: MEMBER }]);
+    expect(body.interaction.prism_flags).toMatchObject({ mood: { label: "Content" } });
   });
 
   it("keeps the translated text when speech synthesis fails", async () => {
@@ -149,6 +169,17 @@ describe("POST /api/voice-letters", () => {
     expect(response.status).toBe(201);
     expect(body.interaction.translated_audio_path).toBeNull();
     expect(body.warnings).toHaveLength(1);
+  });
+
+  it("delivers the letter even when both analysis models fail", async () => {
+    const down = () => Response.json({}, { status: 500 });
+    mockSarvam({ "/v1/chat/completions": down, "/v2/systemone": down });
+    const response = await upload(WEBM);
+    const body = await response.json();
+    expect(response.status).toBe(201);
+    expect(body.audio.translated).toContain("-tts.mp3");
+    expect(body.interaction.summary_json).toBeNull();
+    expect(body.interaction.prism_flags).toBeNull();
   });
 
   it("removes the upload and saves nothing when transcription fails", async () => {

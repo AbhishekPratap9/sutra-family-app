@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { MemberSettings } from "@/components/member-settings";
+import { MemoryCard } from "@/components/memory-card";
 import { Timeline } from "@/components/timeline";
 import { VoiceLetterRecorder } from "@/components/voice-letter-recorder";
 import { requireUser } from "@/lib/auth";
+import { flagBadges } from "@/lib/flags";
+import { parsePrismFlags, parseSummary } from "@/lib/intelligence";
 import { languageName } from "@/lib/languages";
 
 export const metadata: Metadata = { title: "Family member" };
@@ -15,7 +18,7 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
   const { supabase, user } = await requireUser(`/dashboard/family/${memberId}`);
   if (!z.guid().safeParse(memberId).success) notFound();
 
-  const [{ data: member }, { data: interactions }] = await Promise.all([
+  const [{ data: member }, { data: interactions }, { data: facts }] = await Promise.all([
     supabase.from("family_members").select("*").eq("id", memberId).maybeSingle(),
     supabase
       .from("interactions")
@@ -23,8 +26,21 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
       .eq("member_id", memberId)
       .order("created_at", { ascending: false })
       .limit(30),
+    supabase
+      .from("memory_facts")
+      .select("*")
+      .eq("member_id", memberId)
+      .order("created_at", { ascending: false })
+      .limit(40),
   ]);
   if (!member) notFound();
+
+  const latestSummary = (interactions ?? [])
+    .map((item) => parseSummary(item.summary_json))
+    .find(Boolean);
+  const latestFlags = (interactions ?? [])
+    .map((item) => parsePrismFlags(item.prism_flags))
+    .find(Boolean);
 
   return (
     <div className="space-y-5">
@@ -45,6 +61,13 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
           language={member.preferred_lang}
         />
       )}
+
+      <MemoryCard
+        topics={latestSummary?.topics ?? []}
+        starters={latestSummary?.next_call_starters ?? []}
+        badges={latestFlags ? flagBadges(latestFlags) : []}
+        facts={facts ?? []}
+      />
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Timeline</h2>
