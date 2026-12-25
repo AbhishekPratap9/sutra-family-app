@@ -1,3 +1,4 @@
+import { Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,6 +6,7 @@ import { z } from "zod";
 import { MemberSettings } from "@/components/member-settings";
 import { MemoryCard } from "@/components/memory-card";
 import { Timeline } from "@/components/timeline";
+import { buttonVariants } from "@/components/ui/button";
 import { VoiceLetterRecorder } from "@/components/voice-letter-recorder";
 import { requireUser } from "@/lib/auth";
 import { flagBadges } from "@/lib/flags";
@@ -55,11 +57,17 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
       </div>
 
       {member.user_id === user.id ? null : (
-        <VoiceLetterRecorder
-          memberId={member.id}
-          memberName={member.display_name}
-          language={member.preferred_lang}
-        />
+        <>
+          <Link className={buttonVariants({ size: "lg" })} href={`/dashboard/call/${member.id}`}>
+            <Video aria-hidden />
+            Call {member.display_name}
+          </Link>
+          <VoiceLetterRecorder
+            memberId={member.id}
+            memberName={member.display_name}
+            language={member.preferred_lang}
+          />
+        </>
       )}
 
       <MemoryCard

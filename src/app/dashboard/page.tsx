@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { DemoSeedButton } from "@/components/demo-seed-button";
 import { MemberCard } from "@/components/member-card";
 import { MemberForm } from "@/components/member-form";
@@ -57,9 +58,14 @@ export default async function DashboardPage({
         if (group.length === 0) return null;
         return (
           <section key={family.id} className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-              {family.name}
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                {family.name}
+              </h2>
+              <Link href={`/dashboard/call/${family.id}`} className="py-2 text-sm font-medium text-primary">
+                Group call
+              </Link>
+            </div>
             {group.map((member) => (
               <MemberCard
                 key={member.id}
