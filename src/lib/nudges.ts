@@ -11,15 +11,14 @@ const PAGE = 1000;
 
 export type NudgeReport = { checked: number; sent: number; failed: number; purgedAudio: number };
 
-async function allMembers(admin: AdminSupabase): Promise<FamilyMemberRow[]> {
-  const rows: FamilyMemberRow[] = [];
+type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+
+/** Supabase caps each response, so read in pages until a short one. */
+async function allRows<T>(what: string, page: (from: number, to: number) => Page<T>): Promise<T[]> {
+  const rows: T[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await admin
-      .from("family_members")
-      .select("*")
-      .order("created_at", { ascending: true })
-      .range(from, from + PAGE - 1);
-    if (error) throw new Error(`Could not load members: ${error.message}`);
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error || !data) throw new Error(`Could not load ${what}: ${error?.message}`);
     rows.push(...data);
     if (data.length < PAGE) return rows;
   }
@@ -30,20 +29,24 @@ async function allMembers(admin: AdminSupabase): Promise<FamilyMemberRow[]> {
  * day, never while they or the recipient are in quiet hours.
  */
 export async function dispatchNudges(admin: AdminSupabase, now = new Date()): Promise<NudgeReport> {
-  const members = await allMembers(admin);
-  const { data: families, error: familyError } = await admin
-    .from("families")
-    .select("id, created_by");
-  if (familyError) throw new Error(`Could not load families: ${familyError.message}`);
+  const members = await allRows<FamilyMemberRow>("members", (from, to) =>
+    admin.from("family_members").select("*").order("created_at", { ascending: true }).range(from, to),
+  );
+  const families = await allRows("families", (from, to) =>
+    admin.from("families").select("id, created_by").order("id").range(from, to),
+  );
   const owners = new Map(families.map((family) => [family.id, family.created_by]));
 
   const since = new Date(now.getTime() - DAY_MS).toISOString();
-  const { data: recent, error: recentError } = await admin
-    .from("scheduled_nudges")
-    .select("member_id")
-    .eq("status", "sent")
-    .gte("run_at", since);
-  if (recentError) throw new Error(`Could not load nudges: ${recentError.message}`);
+  const recent = await allRows("nudges", (from, to) =>
+    admin
+      .from("scheduled_nudges")
+      .select("member_id")
+      .eq("status", "sent")
+      .gte("run_at", since)
+      .order("id")
+      .range(from, to),
+  );
   const nudged = new Set(recent.map((row) => row.member_id));
 
   const subscriptions = new Map<string, PushSubscriptionRow[]>();

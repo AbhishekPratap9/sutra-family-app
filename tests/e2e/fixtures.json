@@ -1,0 +1,11 @@
+{
+  "appPort": 3100,
+  "stubPort": 54399,
+  "cronSecret": "smoke-test-cron-secret-value",
+  "webhookSecret": "smoke-test-webhook-secret-value",
+  "userId": "11111111-1111-4111-8111-111111111111",
+  "userEmail": "smoke@example.test",
+  "familyId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  "memberId": "a0000000-0000-4000-8000-000000000001",
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6InNtb2tlQGV4YW1wbGUudGVzdCIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImV4cCI6NDEwMjQ0NDgwMH0.c21va2U"
+}

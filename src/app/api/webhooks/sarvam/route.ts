@@ -25,7 +25,7 @@ const payloadSchema = z.object({
 export async function POST(request: Request) {
   try {
     const { SARVAM_WEBHOOK_SECRET } = requireServerEnv("SARVAM_WEBHOOK_SECRET");
-    const provided = request.headers.get("x-sarvam-webhook-secret") ?? bearerToken(request);
+    const provided = request.headers.get("x-sarvam-webhook-secret") || bearerToken(request);
     if (!secretMatches(provided, SARVAM_WEBHOOK_SECRET)) {
       return Response.json({ error: "Invalid signature." }, { status: 401 });
     }

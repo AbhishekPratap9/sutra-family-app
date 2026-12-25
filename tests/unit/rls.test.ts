@@ -175,3 +175,35 @@ describe("0002 hardening", () => {
     ).toBe(1);
   });
 });
+
+describe("what Phase 5 relies on", () => {
+  it("will not let an upsert take over another account's push subscription", async () => {
+    const upsert = (user: string) =>
+      db.query(
+        `insert into push_subscriptions (user_id, endpoint, p256dh, auth)
+         values ($1, 'https://fcm.googleapis.com/x', 'k', 'a')
+         on conflict (endpoint) do update set user_id = excluded.user_id`,
+        [user],
+      );
+    await as(USER_A);
+    await upsert(USER_A);
+    await as(USER_B);
+    // The subscribe route turns this error code into a 409.
+    await expect(upsert(USER_B)).rejects.toMatchObject({ code: "42501" });
+  });
+
+  // Keep last: it deletes family A.
+  it("removes every child row when the owner deletes a family", async () => {
+    await as(USER_A);
+    await db.query(
+      `insert into scheduled_nudges (family_id, member_id, run_at, nudge_type)
+       values ($1, $2, now(), 'push_reminder')`,
+      [FAMILY_A, MEMBER_A],
+    );
+    expect(await count("delete from families where id = $1 returning id", [FAMILY_A])).toBe(1);
+    await db.exec("reset role");
+    for (const table of ["family_members", "interactions", "memory_facts", "scheduled_nudges"]) {
+      expect(await count(`select * from ${table} where family_id = $1`, [FAMILY_A]), table).toBe(0);
+    }
+  });
+});
