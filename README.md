@@ -59,6 +59,13 @@ after changing one.
       extra constraints that stop cross-family references and forged consent
    3. [`supabase/migrations/0003_grants.sql`](supabase/migrations/0003_grants.sql):
       lets signed-in users and the server reach the tables
+   4. [`supabase/migrations/0004_contact_details.sql`](supabase/migrations/0004_contact_details.sql):
+      email and address for family members
+
+Calls are voice only, recorded and turned into text. Starting a one-to-one call emails the
+relative a join link when the `SMTP_*` variables are set; otherwise the app shows the link to
+send yourself. They need no account, but the app must be deployed for the link to open on their
+device.
 2. Under **Authentication → URL Configuration**, set the Site URL and add
    `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback` to the
    redirect URLs.

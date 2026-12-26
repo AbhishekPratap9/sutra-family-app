@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { DemoSeedButton } from "@/components/demo-seed-button";
 import { MemberCard } from "@/components/member-card";
-import { MemberForm } from "@/components/member-form";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { cadenceStatus } from "@/lib/cadence";
@@ -51,7 +52,13 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">My family</h1>
-        {hasDemo ? null : <DemoSeedButton autoStart={demo === "1" && families.length === 0} />}
+        <div className="flex flex-wrap gap-2">
+          {hasDemo ? null : <DemoSeedButton autoStart={demo === "1" && families.length === 0} />}
+          <Link href="/dashboard/family/new" className={buttonVariants()}>
+            <UserPlus aria-hidden />
+            Add family member
+          </Link>
+        </div>
       </div>
 
       {families.map((family) => {
@@ -84,23 +91,10 @@ export default async function DashboardPage({
       {relatives.length === 0 ? (
         <Card>
           <CardContent>
-            <p>Add your first relative below, or load the demo family to look around.</p>
+            <p>Add your first family member, or load the demo family to look around.</p>
           </CardContent>
         </Card>
       ) : null}
-
-      <Card>
-        <CardContent>
-          <details open={relatives.length === 0}>
-            <summary className="min-h-(--tap) cursor-pointer py-2 font-semibold">
-              Add a relative
-            </summary>
-            <div className="pt-3">
-              <MemberForm families={families} />
-            </div>
-          </details>
-        </CardContent>
-      </Card>
     </div>
   );
 }

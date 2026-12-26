@@ -1,4 +1,4 @@
-import { Video } from "lucide-react";
+import { Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -56,10 +56,41 @@ export default async function MemberPage({ params }: { params: Promise<{ memberI
         </p>
       </div>
 
+      {member.phone_e164 || member.email || member.address ? (
+        <dl className="space-y-2 rounded-md bg-muted p-3 text-sm">
+          {member.phone_e164 ? (
+            <div>
+              <dt className="font-medium">Phone</dt>
+              <dd>
+                <a className="text-primary underline" href={`tel:${member.phone_e164}`}>
+                  {member.phone_e164}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+          {member.email ? (
+            <div>
+              <dt className="font-medium">Email</dt>
+              <dd className="break-all">
+                <a className="text-primary underline" href={`mailto:${member.email}`}>
+                  {member.email}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+          {member.address ? (
+            <div>
+              <dt className="font-medium">Address</dt>
+              <dd className="whitespace-pre-line">{member.address}</dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+
       {member.user_id === user.id ? null : (
         <>
           <Link className={buttonVariants({ size: "lg" })} href={`/dashboard/call/${member.id}`}>
-            <Video aria-hidden />
+            <Phone aria-hidden />
             Call {member.display_name}
           </Link>
           <VoiceLetterRecorder

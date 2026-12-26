@@ -80,7 +80,13 @@ describe("POST /api/livekit/token", () => {
     expect(body).toMatchObject({ roomName: ROOM, serverUrl: "wss://demo.livekit.cloud" });
 
     const claims = await new TokenVerifier(KEY, SECRET).verify(body.token);
-    expect(claims.video).toEqual({ roomJoin: true, room: ROOM, canPublish: true, canSubscribe: true });
+    expect(claims.video).toEqual({
+      roomJoin: true,
+      room: ROOM,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishSources: ["microphone"],
+    });
     expect(claims.sub).toMatch(new RegExp(`^${USER}:`));
     const payload = JSON.parse(Buffer.from(body.token.split(".")[1], "base64url").toString());
     expect(payload.exp - payload.nbf).toBe(30 * 60);

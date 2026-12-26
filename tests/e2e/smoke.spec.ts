@@ -62,6 +62,14 @@ test.describe("signed out", () => {
     expect(await response.json()).toMatchObject({ checked: 2, sent: 0 });
   });
 
+  test("a relative's invite page asks for consent before joining", async ({ page }) => {
+    await page.goto("/join#not-a-real-invite");
+    await expect(page.getByText("This call is recorded and turned into text.")).toBeVisible();
+    await page.getByRole("button", { name: "I agree, join the call" }).click();
+    // The made-up link is refused by the server.
+    await expect(page.getByText(/link has expired|not configured/)).toBeVisible();
+  });
+
   test("serves an installable PWA", async ({ request }) => {
     const manifest = await (await request.get("/manifest.json")).json();
     expect(manifest).toMatchObject({ display: "standalone", start_url: "/dashboard" });
@@ -106,6 +114,31 @@ test.describe("signed in", () => {
     await expect(page.getByText("Knee check-up this week")).toBeVisible();
   });
 
+  test("adds a family member with contact details", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.getByRole("link", { name: "Add family member" }).click();
+    await page.getByLabel("Name", { exact: true }).fill("Nani");
+    await page.getByLabel("Relation").fill("Grandmother");
+    await page.getByLabel("Preferred language").selectOption("ta-IN");
+    await page.getByLabel("Phone (optional)").fill("+91 98000 00000");
+    await page.getByLabel("Email (optional)").fill("nani@example.test");
+    await page.getByLabel("Address (optional)").fill("12 Temple Street\nChennai");
+    await page.getByRole("button", { name: "Add family member" }).click();
+
+    await expect(page).toHaveURL("/dashboard");
+    await page.getByRole("link", { name: "Nani" }).click();
+    await expect(page.getByRole("link", { name: "nani@example.test" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "+919800000000" })).toBeVisible();
+    await expect(page.locator("dd", { hasText: "12 Temple Street" })).toContainText("Chennai");
+  });
+
+  test("calling is voice only and says it is recorded", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.getByRole("link", { name: "Call" }).first().click();
+    await expect(page.getByText("Voice only: your camera is not used.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start voice call" })).toBeVisible();
+  });
+
   test("check-in page explains when the language service is not set up", async ({ page }) => {
     await page.goto("/dashboard");
     await page.getByRole("link", { name: "Check-in" }).click();
@@ -135,6 +168,6 @@ test.describe("signed in", () => {
     await page.getByLabel("Type DELETE to confirm").fill("DELETE");
     await button.click();
     await expect(page).toHaveURL("/dashboard");
-    await expect(page.getByText("Add your first relative below")).toBeVisible();
+    await expect(page.getByText("Add your first family member")).toBeVisible();
   });
 });

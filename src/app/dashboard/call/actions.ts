@@ -10,7 +10,7 @@ const schema = z.object({
   roomSid: z.string().regex(/^[A-Za-z0-9_-]{3,64}$/),
   durationSec: z.number().int().min(0).max(14_400),
   spoke: z.boolean(),
-  notes: z.string().max(6000),
+  notes: z.string().max(60_000),
   /** Who was on a family-circle call; ignored for one-to-one rooms. */
   memberIds: z.array(z.guid()).max(20),
 });
@@ -71,4 +71,37 @@ export async function logCall(
   }
   revalidatePath("/dashboard");
   return { interactionIds };
+}
+
+const recordingSchema = z.object({
+  interactionId: z.guid(),
+  ext: z.enum(["webm", "m4a", "ogg"]),
+});
+
+/** Points a logged call at the recording the browser has just uploaded. */
+export async function attachRecording(
+  input: z.infer<typeof recordingSchema>,
+): Promise<{ error?: string }> {
+  const { supabase } = await requireUser();
+  const parsed = recordingSchema.safeParse(input);
+  if (!parsed.success) return { error: "Could not save the recording." };
+  const { interactionId, ext } = parsed.data;
+
+  const { data: interaction } = await supabase
+    .from("interactions")
+    .select("family_id, member_id")
+    .eq("id", interactionId)
+    .maybeSingle();
+  if (!interaction) return { error: "Call not found." };
+
+  // Built here, never taken from the browser.
+  // Directly in the family folder, where "delete all my data" looks.
+  const path = `${interaction.family_id}/${interactionId}-call.${ext}`;
+  const { error } = await supabase
+    .from("interactions")
+    .update({ source_audio_path: path })
+    .eq("id", interactionId);
+  if (error) return { error: "Could not save the recording." };
+  revalidatePath(`/dashboard/family/${interaction.member_id}`);
+  return {};
 }

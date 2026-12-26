@@ -65,7 +65,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(self), microphone=(self), notifications=(self)",
+    value: "camera=(), microphone=(self), notifications=(self)",
   },
   { key: "Content-Security-Policy", value: csp },
 ];

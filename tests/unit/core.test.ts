@@ -74,6 +74,19 @@ describe("member validation", () => {
     );
     expect(() => createMemberSchema.parse({ ...base, phone_e164: "12345" })).toThrow();
   });
+
+  it("accepts an optional email and address, clearing blank ones", () => {
+    const base = { display_name: "Test", relation_label: "Aunt" };
+    expect(createMemberSchema.parse({ ...base, email: "  ", address: "" })).toMatchObject({
+      email: null,
+      address: null,
+    });
+    expect(updateMemberSchema.parse({ email: " a@example.test " })).toEqual({
+      email: "a@example.test",
+    });
+    expect(() => createMemberSchema.parse({ ...base, email: "not-an-email" })).toThrow();
+    expect(() => createMemberSchema.parse({ ...base, address: "x".repeat(501) })).toThrow();
+  });
 });
 
 describe("demo data and voices", () => {
