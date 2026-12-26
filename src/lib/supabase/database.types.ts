@@ -24,6 +24,8 @@ export type FamilyMemberRow = {
   preferred_lang: string;
   timezone: string;
   phone_e164: string | null;
+  email: string | null;
+  address: string | null;
   quiet_hours_start: string;
   quiet_hours_end: string;
   cadence_days: number;

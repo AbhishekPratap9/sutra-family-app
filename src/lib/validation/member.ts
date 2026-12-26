@@ -15,6 +15,12 @@ const phone = z.preprocess(
     .nullable(),
 );
 
+const blankToNull = (value: unknown) =>
+  typeof value === "string" ? value.trim() || null : value;
+
+const email = z.preprocess(blankToNull, z.email("Enter a valid email address.").max(254).nullable());
+const address = z.preprocess(blankToNull, z.string().max(500).nullable());
+
 // No defaults here: in Zod 4 a default would survive `.partial()` and make a
 // PATCH silently overwrite fields the caller did not send.
 const memberFields = z.object({
@@ -23,6 +29,8 @@ const memberFields = z.object({
   preferred_lang: z.enum(LANGUAGE_CODES),
   timezone: z.string().max(64).refine(isValidTimeZone, "Unknown time zone."),
   phone_e164: phone,
+  email,
+  address,
   quiet_hours_start: time,
   quiet_hours_end: time,
   cadence_days: z.coerce.number().int().min(1).max(90),
@@ -36,6 +44,8 @@ export const createMemberSchema = memberFields
     preferred_lang: true,
     timezone: true,
     phone_e164: true,
+    email: true,
+    address: true,
     quiet_hours_start: true,
     quiet_hours_end: true,
     cadence_days: true,

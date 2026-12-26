@@ -1,4 +1,4 @@
-import { Mic, Video } from "lucide-react";
+import { Mic, Phone } from "lucide-react";
 import Link from "next/link";
 import { LogContactButton } from "@/components/log-contact-button";
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +65,7 @@ export function MemberCard({
             Voice letter
           </Link>
           <Link className={buttonVariants({ variant: "outline" })} href={`/dashboard/call/${member.id}`}>
-            <Video aria-hidden />
+            <Phone aria-hidden />
             Call
           </Link>
           <LogContactButton memberId={member.id} />

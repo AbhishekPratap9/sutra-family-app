@@ -48,8 +48,18 @@ export function Timeline({
                   </time>
                 </div>
                 {summary ? <p className="text-sm font-medium">{summary.summary}</p> : null}
-                {item.transcript_raw ? (
-                  <p className="text-sm text-muted-foreground" lang={item.source_lang ?? undefined}>
+                {item.transcript_raw && item.transcript_raw.length > 300 ? (
+                  <details className="text-sm text-muted-foreground">
+                    <summary className="min-h-(--tap) cursor-pointer py-2">Read the words</summary>
+                    <p className="whitespace-pre-line" lang={item.source_lang ?? undefined}>
+                      {item.transcript_raw}
+                    </p>
+                  </details>
+                ) : item.transcript_raw ? (
+                  <p
+                    className="text-sm whitespace-pre-line text-muted-foreground"
+                    lang={item.source_lang ?? undefined}
+                  >
                     {item.transcript_raw}
                   </p>
                 ) : null}
@@ -66,7 +76,11 @@ export function Timeline({
                     />
                   ) : null}
                   {item.source_audio_path ? (
-                    <TimelineAudio interactionId={item.id} kind="original" label="Play original" />
+                    <TimelineAudio
+                      interactionId={item.id}
+                      kind="original"
+                      label={item.channel === "webrtc" ? "Play recording" : "Play original"}
+                    />
                   ) : null}
                   {!summary && item.transcript_raw ? (
                     <SummarizeButton interactionId={item.id} />

@@ -13,6 +13,9 @@ export const LIMITS = {
   agentCall: { requests: 2, windowSeconds: 86_400 },
   agentSession: { requests: 10, windowSeconds: 86_400 },
   livekitToken: { requests: 60, windowSeconds: 3600 },
+  callInvite: { requests: 10, windowSeconds: 3600 },
+  // About 45 minutes of two-sided talk.
+  callSegment: { requests: 240, windowSeconds: 3600 },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

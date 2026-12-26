@@ -52,6 +52,7 @@ beforeAll(async () => {
   await db.exec(migration("0002_hardening.sql"));
   // Table privileges must come from the migrations, not from this harness.
   await db.exec(migration("0003_grants.sql"));
+  await db.exec(migration("0004_contact_details.sql"));
   await db.exec(`
     grant usage on schema auth, storage to authenticated;
     grant all on all tables in schema storage to authenticated;
@@ -178,6 +179,12 @@ describe("0002 hardening", () => {
     await expect(
       db.query("update family_members set role = 'admin' where user_id = $1", [RELATIVE_USER]),
     ).rejects.toThrow(/privileged member fields/);
+    for (const column of ["email", "address"]) {
+      await expect(
+        db.query(`update family_members set ${column} = 'x@example.test' where id = $1`, [MEMBER_A]),
+        column,
+      ).rejects.toThrow(/privileged member fields/);
+    }
     // Ordinary edits and their own consent still work.
     expect(
       await count("update family_members set cadence_days = 5 where id = $1 returning id", [

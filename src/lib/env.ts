@@ -28,6 +28,11 @@ const serverSchema = z.object({
   VAPID_PRIVATE_KEY: optional,
   VAPID_SUBJECT: optional,
   CRON_SECRET: z.preprocess(blankToUndefined, z.string().min(16).optional()),
+  SMTP_HOST: optional,
+  SMTP_PORT: optional,
+  SMTP_USER: optional,
+  SMTP_PASS: optional,
+  EMAIL_FROM: optional,
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;

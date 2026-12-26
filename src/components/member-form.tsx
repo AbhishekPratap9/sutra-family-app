@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/client-api";
 import { LANGUAGES } from "@/lib/languages";
@@ -63,6 +63,8 @@ export function MemberForm({
       preferred_lang: language,
       timezone: text("timezone"),
       phone_e164: text("phone_e164"),
+      email: text("email"),
+      address: text("address"),
       quiet_hours_start: text("quiet_hours_start"),
       quiet_hours_end: text("quiet_hours_end"),
       cadence_days: Number(text("cadence_days")),
@@ -169,6 +171,27 @@ export function MemberForm({
         />
       </div>
       <div>
+        <Label htmlFor={`${id}-email`}>Email (optional)</Label>
+        <Input
+          id={`${id}-email`}
+          name="email"
+          type="email"
+          maxLength={254}
+          autoComplete="off"
+          defaultValue={member?.email ?? ""}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor={`${id}-address`}>Address (optional)</Label>
+        <Textarea
+          id={`${id}-address`}
+          name="address"
+          maxLength={500}
+          autoComplete="off"
+          defaultValue={member?.address ?? ""}
+        />
+      </div>
+      <div>
         <Label htmlFor={`${id}-cadence`}>Call every (days)</Label>
         <Input
           id={`${id}-cadence`}
@@ -224,7 +247,7 @@ export function MemberForm({
         </div>
       ) : null}
       <Button type="submit" className="sm:col-span-2" disabled={busy}>
-        {busy ? "Saving…" : member ? "Save changes" : "Add relative"}
+        {busy ? "Saving…" : member ? "Save changes" : "Add family member"}
       </Button>
     </form>
   );

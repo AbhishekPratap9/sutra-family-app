@@ -1,4 +1,4 @@
-import { BellRing, Languages, NotebookPen, Video } from "lucide-react";
+import { BellRing, Languages, NotebookPen, Phone } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { ElderModeToggle } from "@/components/elder-mode-toggle";
@@ -17,7 +17,7 @@ const FEATURES = [
     title: "Remember what matters",
     body: "Check-ups, plans and worries become gentle reminders and conversation starters.",
   },
-  { icon: Video, title: "Family calls", body: "One-to-one or group audio and video in the browser." },
+  { icon: Phone, title: "Family calls", body: "One-to-one or group voice calls in the browser." },
   {
     icon: BellRing,
     title: "A nudge at the right time",

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { AccessToken } from "livekit-server-sdk";
+import { AccessToken, TrackSource } from "livekit-server-sdk";
 import { publicEnv } from "@/lib/env.public";
 import { ConfigError, getServerEnv, requireServerEnv } from "@/lib/env";
 import { HttpError } from "@/lib/http";
@@ -41,7 +41,14 @@ export async function mintToken(input: {
     name: input.name,
     ttl: TOKEN_TTL,
   });
-  token.addGrant({ roomJoin: true, room, canPublish: true, canSubscribe: true });
+  token.addGrant({
+    roomJoin: true,
+    room,
+    canPublish: true,
+    canSubscribe: true,
+    // Calls are voice only: the server refuses camera and screen tracks.
+    canPublishSources: [TrackSource.MICROPHONE],
+  });
   return { token: await token.toJwt(), serverUrl: url, roomName: room };
 }
 

@@ -35,7 +35,12 @@ export default async function CallPage({ params }: { params: Promise<{ roomId: s
       <h1 className="text-2xl font-semibold">
         {room.member ? `Call with ${room.title}` : `${room.title} group call`}
       </h1>
-      <LivekitCallRoom roomId={roomId} oneToOne={Boolean(room.member)} people={people} />
+      <LivekitCallRoom
+        roomId={roomId}
+        familyId={room.familyId}
+        oneToOne={Boolean(room.member)}
+        people={people}
+      />
     </div>
   );
 }

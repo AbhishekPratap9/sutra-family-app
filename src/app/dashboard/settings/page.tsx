@@ -38,7 +38,7 @@ export default async function SettingsPage() {
           <CardContent>
             <details>
               <summary className="min-h-(--tap) cursor-pointer py-2 font-semibold">
-                My language and quiet hours (
+                My details, language and quiet hours (
                 {families.find((family) => family.id === member.family_id)?.name})
               </summary>
               <div className="pt-3">
