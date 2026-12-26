@@ -41,6 +41,8 @@ export class CallRecorder {
   private readonly mixed = createRecorder(this.mix.stream);
   private readonly voices = new Map<string, Voice>();
   private stopped: Promise<Blob> | null = null;
+  /** True once anyone has been heard. */
+  heard = false;
 
   constructor(private readonly onSegment: (segment: Segment) => void) {
     void this.context.resume().catch(() => {});
@@ -80,7 +82,9 @@ export class CallRecorder {
     const finish = ({ recorder, startedAt, peak }: ReturnType<typeof begin>) => {
       sending.push(
         recorder.stop().then((blob) => {
-          if (peak >= SPEECH_PEAK && blob.size > 0) this.onSegment({ speaker, blob, startedAt });
+          if (peak < SPEECH_PEAK || blob.size === 0) return;
+          this.heard = true;
+          this.onSegment({ speaker, blob, startedAt });
         }),
       );
     };

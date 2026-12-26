@@ -30,7 +30,13 @@ import { api, errorMessage } from "@/lib/client-api";
 import { createClient } from "@/lib/supabase/client";
 
 type Caption = { id: string; speaker: string; text: string; original?: string };
-type Ended = { roomSid: string; durationSec: number; hadCompany: boolean; audio: Blob | null };
+type Ended = {
+  roomSid: string;
+  durationSec: number;
+  hadCompany: boolean;
+  heard: boolean;
+  audio: Blob | null;
+};
 type Invite = {
   sent: boolean;
   reason: "no_email" | "not_configured" | "failed" | null;
@@ -110,13 +116,10 @@ function Stage({
     if (remotes.length > 0) companySince.current ??= Date.now();
   }, [remotes.length]);
 
-  // Recording starts when someone else is on the call, and follows who is there.
+  // Recording starts as soon as the call connects, and follows who is there.
   useEffect(() => {
     if (ending.current) return;
-    if (remotes.length === 0) {
-      recording.current?.sync([]);
-      return;
-    }
+    if (state !== ConnectionState.Connected && !recording.current) return;
     recording.current ??= new CallRecorder(onSegment);
     recording.current.sync(
       tracks.flatMap(({ participant, publication }) => {
@@ -124,7 +127,7 @@ function Stage({
         return track ? [{ speaker: participant.name || "Family", track }] : [];
       }),
     );
-  }, [tracks, remotes.length, onSegment]);
+  }, [tracks, state, onSegment]);
 
   // Release the recorder if the page is left without ending the call.
   useEffect(() => () => void recording.current?.stop(), []);
@@ -139,6 +142,7 @@ function Stage({
       roomSid: roomSid.current ?? `local-${crypto.randomUUID()}`,
       durationSec,
       hadCompany: companySince.current !== null,
+      heard: recording.current?.heard ?? false,
       audio,
     });
     await room.disconnect();
@@ -187,7 +191,7 @@ function Stage({
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-destructive">
-          {remotes.length > 0 ? "● Recording" : "Recording starts when they join"}
+          {remotes.length > 0 ? "● Recording" : "● Recording · they have not joined"}
         </span>
         <span className="tabular-nums" role="timer">
           {formatDuration(seconds)} · Network: {quality}
@@ -256,8 +260,8 @@ function LogForm({
   transcript: () => Promise<{ text: string; missed: number }>;
   oneToOne: boolean;
 }) {
-  // A one-to-one call that happened is saved without being asked.
-  const automatic = oneToOne && ended.hadCompany;
+  // A one-to-one call with anything on it is saved without being asked.
+  const automatic = oneToOne && (ended.hadCompany || ended.heard);
   const [notes, setNotes] = useState("");
   const [spoke, setSpoke] = useState(ended.hadCompany);
   const [selected, setSelected] = useState<string[]>([]);
@@ -467,7 +471,7 @@ function InviteStatus({ invite }: { invite: Invite }) {
           : invite.reason === "no_email"
             ? "No email is saved for them. Send them the link another way."
             : invite.reason === "not_configured"
-              ? "Automatic email is not set up yet. Send the invite yourself."
+              ? "They have not been emailed, because automatic email is not set up. Send them the link."
               : "The email could not be sent. Send the invite yourself."}
       </p>
       <div className="flex flex-wrap gap-2">
